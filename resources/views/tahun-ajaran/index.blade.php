@@ -121,21 +121,42 @@
                                                     method="POST" class="inline">
                                                     @csrf
                                                     <button type="submit"
-                                                        class="text-[#C8963E] hover:text-[#b58937] font-medium transition-colors">
+                                                        class="text-[#C8963E] hover:text-[#b58937] font-medium transition-colors mr-2">
                                                         Aktifkan
                                                     </button>
                                                 </form>
                                             @endif
-                                            <a href="{{ route('tahun-ajaran.edit', $tahunAjaran->id) }}"
-                                                class="text-[#2C5F2D] hover:text-[#214621] font-medium transition-colors">Edit</a>
-                                            <form action="{{ route('tahun-ajaran.destroy', $tahunAjaran->id) }}"
-                                                method="POST" class="inline"
-                                                onsubmit="return confirm('Yakin ingin menghapus tahun ajaran ini? Data absensi yang terkait akan tetap tersimpan.');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit"
-                                                    class="text-red-600 hover:text-red-800 font-medium transition-colors">Hapus</button>
-                                            </form>
+                                            
+                                            {{-- Tombol Kelola (untuk menampilkan Edit/Hapus) --}}
+                                            <div x-data="{ showActions: false }" class="inline-block">
+                                                <button x-show="!showActions" @click="showActions = true" type="button" 
+                                                    class="text-gray-400 hover:text-gray-600 text-sm font-medium transition-colors flex items-center gap-1">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4">
+                                                        <path fill-rule="evenodd" d="M2 10a.75.75 0 01.75-.75h12.59l-2.1-1.95a.75.75 0 111.02-1.1l3.5 3.25a.75.75 0 010 1.1l-3.5 3.25a.75.75 0 11-1.02-1.1l2.1-1.95H2.75A.75.75 0 012 10z" clip-rule="evenodd" />
+                                                    </svg>
+                                                    Kelola
+                                                </button>
+
+                                                <div x-show="showActions" @click.away="showActions = false" class="flex items-center gap-3" x-cloak>
+                                                    <a href="{{ route('tahun-ajaran.edit', $tahunAjaran->id) }}"
+                                                        class="text-[#2C5F2D] hover:text-[#214621] font-medium transition-colors text-sm">Edit</a>
+                                                    
+                                                    <form action="{{ route('tahun-ajaran.destroy', $tahunAjaran->id) }}" method="POST" class="inline"
+                                                        onsubmit="return confirm('Yakin ingin menghapus tahun ajaran ini? Data absensi yang terkait akan tetap tersimpan.');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="text-red-600 hover:text-red-800 font-medium transition-colors text-sm">
+                                                            Hapus
+                                                        </button>
+                                                    </form>
+
+                                                    <button @click="showActions = false" type="button" class="text-gray-400 hover:text-gray-600">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4">
+                                                            <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            </div>
                                         </div>
                                     </td>
                                 @endcan

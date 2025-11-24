@@ -244,22 +244,29 @@
                 </li>
                 @endcan
 
-                {{-- Tahun Ajaran --}}
-                @can('manage siswa')
-                <li>
-                    <a href="{{ route('tahun-ajaran.index') }}" wire:navigate
-                       class="{{ request()->routeIs('tahun-ajaran.*') 
-                           ? 'bg-[#C8963E] text-white shadow-md' 
-                           : 'text-gray-100 hover:text-white hover:bg-[#3a7a3b]' }} 
-                           group flex gap-x-3 rounded-lg p-2.5 text-sm leading-6 font-semibold transition-all duration-200">
-                        <svg class="h-6 w-6 shrink-0 {{ request()->routeIs('tahun-ajaran.*') ? 'text-white' : 'text-[#F0E6D2] group-hover:text-white' }}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-                        </svg>
-                        Tahun Ajaran
-                    </a>
-                </li>
-                @endcan
+
             </ul>
+        </li>
+
+        {{-- PENGATURAN / TAHUN AJARAN --}}
+        <li class="mt-auto">
+            @can('manage siswa')
+                <div class="text-xs font-bold leading-6 text-[#C8963E] tracking-wider uppercase mb-2">Pengaturan</div>
+                <ul role="list" class="-mx-2 space-y-1">
+                    <li>
+                        <a href="{{ route('tahun-ajaran.index') }}" wire:navigate
+                           class="{{ request()->routeIs('tahun-ajaran.*') 
+                               ? 'bg-[#C8963E] text-white shadow-md' 
+                               : 'text-gray-100 hover:text-white hover:bg-[#3a7a3b]' }} 
+                               group flex gap-x-3 rounded-lg p-2.5 text-sm leading-6 font-semibold transition-all duration-200">
+                            <svg class="h-6 w-6 shrink-0 {{ request()->routeIs('tahun-ajaran.*') ? 'text-white' : 'text-[#F0E6D2] group-hover:text-white' }}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+                            </svg>
+                            Tahun Ajaran
+                        </a>
+                    </li>
+                </ul>
+            @endcan
         </li>
     </ul>
 </nav>

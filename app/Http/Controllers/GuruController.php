@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Guru;
 use App\Models\Mapel;
+use App\Exports\GuruExport;
+use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Requests\StoreGuruRequest;
 use App\Http\Requests\UpdateGuruRequest;
 use Illuminate\Http\Request;
@@ -80,5 +82,13 @@ class GuruController extends Controller
     {
         $guru->delete();
         return redirect()->route('guru.index')->with('success', 'Data guru berhasil dihapus.');
+    }
+
+    /**
+     * Export data guru ke Excel.
+     */
+    public function export()
+    {
+        return Excel::download(new GuruExport, 'data_guru_' . date('Y-m-d_H-i-s') . '.xlsx');
     }
 }

@@ -31,6 +31,9 @@ class AgendaDashboard extends Component
         $user = Auth::user();
         $query = Jadwal::query();
         
+        // Only show schedules that are actual lessons (not upacara, istirahat, etc)
+        $query->where('jenis', 'mapel');
+        
         $allGurus = collect(); // Default koleksi kosong
 
         if ($user->hasRole('admin')) {

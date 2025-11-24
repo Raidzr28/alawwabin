@@ -5,6 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Agenda;
 use App\Models\Jadwal;
 use App\Models\Siswa;
+use App\Models\Mapel; // Added
+use App\Models\Kelas; // Added
+use App\Exports\AgendaExport; // Added
+use Maatwebsite\Excel\Facades\Excel; // Added
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Guru; // <-- 1. IMPORT MODEL GURU
@@ -14,8 +18,8 @@ class AgendaController extends Controller
     {
         // Lindungi semua method dengan middleware
         $this->middleware('auth');
-        $this->middleware('permission:view agenda', ['only' => ['index', 'show']]);
-        $this->middleware('permission:manage agenda', ['except' => ['index', 'show', 'getSiswaByJadwal']]);
+        $this->middleware('permission:view agenda', ['only' => ['index', 'show', 'export']]);
+        $this->middleware('permission:manage agenda', ['except' => ['index', 'show', 'getSiswaByJadwal', 'export']]);
     }
 
     /**
@@ -41,7 +45,9 @@ class AgendaController extends Controller
         $user = Auth::user();
         
         // Hanya tampilkan jadwal milik guru ybs (kecuali admin)
-        $jadwalQuery = Jadwal::with('kelas', 'mapel');
+        // dan hanya jadwal pelajaran (bukan upacara/istirahat)
+        $jadwalQuery = Jadwal::with('kelas', 'mapel')
+            ->where('jenis', 'mapel');
         if (!$user->hasRole('admin')) {
             $jadwalQuery->where('guru_id', $user->guru_id);
         }
@@ -140,7 +146,12 @@ class AgendaController extends Controller
             ->orderBy('tanggal', 'desc')
             ->paginate(10);
 
-        return view('agenda.show', compact('jadwal', 'agendas'));
+        // Ambil semua siswa di kelas ini untuk keperluan modal detail absensi
+        $allStudents = Siswa::where('kelas_id', $jadwal->kelas_id)
+            ->orderBy('nama', 'asc')
+            ->get();
+
+        return view('agenda.show', compact('jadwal', 'agendas', 'allStudents'));
     }
 
     /**
@@ -198,6 +209,14 @@ class AgendaController extends Controller
         $agenda->delete();
 
         return redirect()->route('agenda.show', $jadwal_id)->with('success', 'Agenda berhasil dihapus.');
+    }
+
+    /**
+     * Export data agenda ke Excel.
+     */
+    public function export()
+    {
+        return Excel::download(new AgendaExport, 'data_agenda_' . date('Y-m-d_H-i-s') . '.xlsx');
     }
 
     /**

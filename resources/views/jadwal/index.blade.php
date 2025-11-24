@@ -13,7 +13,14 @@
             </p>
         </div>
         @can('manage jadwal')
-            <div class="mt-4 sm:mt-0 sm:ml-16">
+            <div class="mt-4 sm:mt-0 sm:ml-16 flex gap-3">
+                <a href="{{ route('jadwal.export') }}"
+                    class="inline-flex items-center rounded-lg bg-white border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-600 transition-all">
+                    <svg class="-ml-0.5 mr-1.5 h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M4.5 2A2.5 2.5 0 002 4.5v11a2.5 2.5 0 002.5 2.5h11a2.5 2.5 0 002.5-2.5v-11A2.5 2.5 0 0015.5 2h-11zm1 2.5a1 1 0 00-1 1v11a1 1 0 001 1h11a1 1 0 001-1v-11a1 1 0 00-1-1h-11zM9 5.5a.75.75 0 01.75.75v5.69l1.72-1.72a.75.75 0 111.06 1.06l-3 3a.75.75 0 01-1.06 0l-3-3a.75.75 0 111.06-1.06l1.72 1.72V6.25A.75.75 0 019 5.5z" clip-rule="evenodd" />
+                    </svg>
+                    Export Excel
+                </a>
                 <a href="{{ route('jadwal.create') }}"
                     class="inline-flex items-center rounded-lg bg-[#2C5F2D] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#214621] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 transition-all">
                     + Tambah Jadwal
@@ -91,11 +98,32 @@
                                             {{ \Carbon\Carbon::parse($jadwal->jam_selesai)->format('H:i') }}
                                         </td>
                                         <td class="px-3 py-4 text-sm text-gray-700">
-                                            {{ $jadwal->mapel?->nama_mapel ?? '-' }}</td>
+                                            @if($jadwal->jenis === 'mapel')
+                                                {{ $jadwal->mapel?->nama_mapel ?? '-' }}
+                                            @elseif($jadwal->jenis === 'upacara')
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                                    UPACARA BENDERA
+                                                </span>
+                                            @elseif($jadwal->jenis === 'istirahat')
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                                                    ISTIRAHAT
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                                    {{ strtoupper($jadwal->keterangan ?? 'KEGIATAN LAINNYA') }}
+                                                </span>
+                                            @endif
+                                        </td>
                                         <td class="px-3 py-4 text-sm text-gray-700">
                                             {{ $jadwal->kelas ? $jadwal->kelas->tingkat . ' - ' . $jadwal->kelas->nama_kelas : '-' }}
                                         </td>
-                                        <td class="px-3 py-4 text-sm text-gray-700">{{ $jadwal->guru?->nama ?? '-' }}</td>
+                                        <td class="px-3 py-4 text-sm text-gray-700">
+                                            @if($jadwal->jenis === 'mapel')
+                                                {{ $jadwal->guru?->nama ?? '-' }}
+                                            @else
+                                                <span class="text-gray-400">-</span>
+                                            @endif
+                                        </td>
                                         @can('manage jadwal')
                                             <td class="px-3 py-4 whitespace-nowrap text-right text-sm font-medium pr-6">
                                                 <div class="flex items-center justify-end gap-4">
@@ -175,9 +203,29 @@
                                                             {{ \Carbon\Carbon::parse($jadwal->jam_selesai)->format('H:i') }}
                                                         </td>
                                                         <td class="px-3 py-3 text-sm text-gray-700">
-                                                            {{ $jadwal->mapel?->nama_mapel ?? '-' }}</td>
+                                                            @if($jadwal->jenis === 'mapel')
+                                                                {{ $jadwal->mapel?->nama_mapel ?? '-' }}
+                                                            @elseif($jadwal->jenis === 'upacara')
+                                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                                                    UPACARA BENDERA
+                                                                </span>
+                                                            @elseif($jadwal->jenis === 'istirahat')
+                                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                                                                    ISTIRAHAT
+                                                                </span>
+                                                            @else
+                                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                                                    {{ strtoupper($jadwal->keterangan ?? 'KEGIATAN LAINNYA') }}
+                                                                </span>
+                                                            @endif
+                                                        </td>
                                                         <td class="px-3 py-3 text-sm text-gray-700">
-                                                            {{ $jadwal->guru?->nama ?? '-' }}</td>
+                                                            @if($jadwal->jenis === 'mapel')
+                                                                {{ $jadwal->guru?->nama ?? '-' }}
+                                                            @else
+                                                                <span class="text-gray-400">-</span>
+                                                            @endif
+                                                        </td>
                                                         @can('manage jadwal')
                                                             <td
                                                                 class="px-3 py-3 whitespace-nowrap text-right text-sm font-medium pr-4">

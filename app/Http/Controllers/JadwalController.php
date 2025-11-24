@@ -6,6 +6,8 @@ use App\Models\Guru;
 use App\Models\Jadwal;
 use App\Models\Kelas;
 use App\Models\Mapel;
+use App\Exports\JadwalExport;
+use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth; // Import Rule
 use Illuminate\Validation\Rule; // <-- 1. PASTIKAN Auth DI-IMPORT
@@ -228,7 +230,14 @@ class JadwalController extends Controller
     public function destroy(Jadwal $jadwal)
     {
         $jadwal->delete();
+        return redirect()->route('jadwal.index')->with('success', 'Jadwal berhasil dihapus');
+    }
 
-        return redirect()->route('jadwal.index')->with('success', 'Jadwal berhasil dihapus.');
+    /**
+     * Export data jadwal ke Excel.
+     */
+    public function export()
+    {
+        return Excel::download(new JadwalExport, 'data_jadwal_' . date('Y-m-d_H-i-s') . '.xlsx');
     }
 }

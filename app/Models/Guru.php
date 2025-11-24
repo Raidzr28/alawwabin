@@ -62,4 +62,9 @@ class Guru extends Model
     {
         return $this->hasMany(GuruLog::class);
     }
+
+    public function jadwals()
+    {
+        return $this->hasMany(Jadwal::class);
+    }
 }

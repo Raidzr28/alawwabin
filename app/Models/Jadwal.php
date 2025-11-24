@@ -11,16 +11,20 @@ class Jadwal extends Model
 
     protected $guarded = ['id'];
 
-    // Relasi ke guru
+    protected $casts = [
+        'jenis' => 'string',
+    ];
+
+    // Relasi ke guru (optional)
     public function guru()
     {
-        return $this->belongsTo(Guru::class);
+        return $this->belongsTo(Guru::class)->withDefault();
     }
 
-    // Relasi ke mata pelajaran
+    // Relasi ke mata pelajaran (optional)
     public function mapel()
     {
-        return $this->belongsTo(Mapel::class);
+        return $this->belongsTo(Mapel::class)->withDefault();
     }
 
     // Relasi ke kelas

@@ -49,6 +49,7 @@ Route::middleware(['auth'])->group(function () {
     // 🔹 MANAJEMEN SISWA (Admin & Wali Kelas)
     // -----------------------------------------------------------------
     Route::middleware(['permission:manage siswa'])->group(function () {
+        Route::get('/siswa/export', [SiswaController::class, 'export'])->name('siswa.export');
         Route::get('/siswa/import', [SiswaController::class, 'showImportForm'])->name('siswa.import');
         Route::get('/siswa/arsip', [SiswaController::class, 'archive'])->name('siswa.archive');
         Route::resource('siswa', SiswaController::class);
@@ -57,6 +58,7 @@ Route::middleware(['auth'])->group(function () {
     // -----------------------------------------------------------------
     // 🔹 MANAJEMEN GURU (Hanya Admin)
     // -----------------------------------------------------------------
+    Route::get('/guru/export', [GuruController::class, 'export'])->name('guru.export')->middleware('permission:manage guru');
     Route::resource('guru', GuruController::class)
          ->middleware('permission:manage guru');
 
@@ -87,12 +89,17 @@ Route::middleware(['auth'])->group(function () {
          ->middleware('permission:manage nilai');
 
     // Jadwal (Split: Admin bisa manage, Guru/Wali bisa view)
+    Route::get('/jadwal/export', [JadwalController::class, 'export'])->name('jadwal.export')->middleware('permission:view jadwal');
+    
+    // Route untuk view jadwal menggunakan Livewire
+    Route::view('/jadwal', 'jadwal.view')->name('jadwal.index')->middleware('permission:view jadwal');
+    
+    // Route khusus untuk create jadwal menggunakan Livewire
+    Route::view('/jadwal/create', 'jadwal.manage')->name('jadwal.create')->middleware('permission:manage jadwal');
+    
     Route::resource('jadwal', JadwalController::class)
-         ->except(['index', 'show']) // Admin C-U-D
+         ->except(['index', 'show', 'create']) // Admin C-U-D (Create via Livewire)
          ->middleware('permission:manage jadwal');
-    Route::resource('jadwal', JadwalController::class)
-         ->only(['index', 'show']) // Admin, Wali, Guru R (Read)
-         ->middleware('permission:view jadwal'); // Pastikan Admin juga punya izin 'view jadwal'
 
     // Ekskul (Admin)
     Route::middleware(['permission:manage ekskul'])->group(function () {
@@ -123,6 +130,7 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::prefix('agenda')->name('agenda.')->controller(AgendaController::class)->group(function () {
+        Route::get('/export', 'export')->name('export'); // Export Excel
         Route::get('/', 'index')->name('index'); // Dashboard progres agenda
         Route::get('/create', 'create')->name('create'); // Form isi agenda
         Route::post('/', 'store')->name('store'); // Simpan agenda

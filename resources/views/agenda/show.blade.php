@@ -66,6 +66,35 @@
                                     <span class="font-medium text-orange-600">Sakit: {{ $counts['sakit'] ?? 0 }}</span>
                                     <span class="font-medium text-red-600">Alfa: {{ $counts['alfa'] ?? 0 }}</span>
                                 </div>
+
+                                {{-- Tombol Lihat Detail --}}
+                                <div class="mt-2">
+                                    <button @click="$dispatch('open-attendance-modal', { agendaId: {{ $agenda->id }}, absensi: {{ json_encode($agenda->absensi_siswa) }} })" 
+                                        class="text-xs text-[#2C5F2D] hover:text-[#C8963E] font-medium underline focus:outline-none">
+                                        Lihat Detail Absensi
+                                    </button>
+                                </div>
+
+                                {{-- Detail Siswa Tidak Hadir (Tetap ditampilkan untuk quick view) --}}
+                                @php
+                                    $absentIds = array_keys(array_filter($agenda->absensi_siswa ?? [], fn($s) => $s !== 'hadir'));
+                                @endphp
+                                @if(!empty($absentIds))
+                                    <div class="mt-3 pt-2 border-t border-gray-100">
+                                        <p class="text-[10px] font-bold text-gray-500 uppercase mb-1">Tidak Hadir:</p>
+                                        <ul class="text-xs text-gray-600 space-y-0.5">
+                                            @foreach(\App\Models\Siswa::whereIn('id', $absentIds)->pluck('nama', 'id') as $id => $nama)
+                                                @php $status = $agenda->absensi_siswa[$id]; @endphp
+                                                <li class="flex items-center gap-1">
+                                                    <span class="w-1.5 h-1.5 rounded-full 
+                                                        {{ $status == 'sakit' ? 'bg-orange-400' : ($status == 'izin' ? 'bg-yellow-400' : 'bg-red-400') }}">
+                                                    </span>
+                                                    <span>{{ $nama }} ({{ ucfirst($status) }})</span>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                @endif
                             </td>
                             @can('manage agenda')
                                 <td class="px-3 py-4 whitespace-nowrap text-right text-sm font-medium pr-6">
@@ -111,3 +140,87 @@
     </div>
 </div>
 @endsection
+
+{{-- Modal Detail Absensi --}}
+<div x-data="{ 
+        open: false, 
+        agendaId: null, 
+        absensi: {},
+        students: {{ json_encode($allStudents->map(fn($s) => ['id' => $s->id, 'nama' => $s->nama])) }}
+    }"
+    @open-attendance-modal.window="
+        open = true; 
+        agendaId = $event.detail.agendaId; 
+        absensi = $event.detail.absensi;
+    "
+    class="relative z-50" 
+    aria-labelledby="modal-title" 
+    role="dialog" 
+    aria-modal="true"
+    x-show="open"
+    x-cloak>
+    
+    <div x-show="open" 
+        x-transition:enter="ease-out duration-300"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="ease-in duration-200"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
+
+    <div class="fixed inset-0 z-10 overflow-y-auto">
+        <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+            <div x-show="open" 
+                @click.away="open = false"
+                x-transition:enter="ease-out duration-300"
+                x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+                x-transition:leave="ease-in duration-200"
+                x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+                x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                class="relative transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg">
+                
+                <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left w-full">
+                            <h3 class="text-base font-semibold leading-6 text-gray-900" id="modal-title">Detail Absensi Siswa</h3>
+                            <div class="mt-4 max-h-[60vh] overflow-y-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50 sticky top-0">
+                                        <tr>
+                                            <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Siswa</th>
+                                            <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white divide-y divide-gray-200">
+                                        <template x-for="student in students" :key="student.id">
+                                            <tr>
+                                                <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900" x-text="student.nama"></td>
+                                                <td class="px-3 py-2 whitespace-nowrap text-sm">
+                                                    <span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset"
+                                                        :class="{
+                                                            'bg-green-50 text-green-700 ring-green-600/20': absensi[student.id] === 'hadir',
+                                                            'bg-yellow-50 text-yellow-800 ring-yellow-600/20': absensi[student.id] === 'izin',
+                                                            'bg-orange-50 text-orange-700 ring-orange-600/20': absensi[student.id] === 'sakit',
+                                                            'bg-red-50 text-red-700 ring-red-600/20': absensi[student.id] === 'alfa',
+                                                            'bg-gray-50 text-gray-600 ring-gray-500/10': !absensi[student.id]
+                                                        }"
+                                                        x-text="absensi[student.id] ? absensi[student.id].charAt(0).toUpperCase() + absensi[student.id].slice(1) : '-'">
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
+                    <button type="button" @click="open = false" class="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

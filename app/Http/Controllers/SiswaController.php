@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Kelas;
 use App\Models\Siswa;
+use App\Exports\SiswaExport;
+use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Requests\StoreSiswaRequest;
 use App\Http\Requests\UpdateSiswaRequest;
 use Illuminate\Http\Request;
@@ -81,6 +83,14 @@ class SiswaController extends Controller
         $siswa->delete();
 
         return redirect()->route('siswa.index')->with('success', 'Data siswa berhasil dihapus.');
+    }
+
+    /**
+     * Export data siswa ke Excel.
+     */
+    public function export()
+    {
+        return Excel::download(new SiswaExport, 'data_siswa_' . date('Y-m-d_H-i-s') . '.xlsx');
     }
 
     public function showImportForm()
