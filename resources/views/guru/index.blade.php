@@ -1,40 +1,16 @@
 @extends('layouts.app')
 
+@section('title', 'Daftar Guru | SIAP Al-Awwabin')
+@section('header-title', 'Daftar Guru')
+
 @section('content')
-<div class="container">
-    <h2>Data Guru</h2>
 
-    <a href="{{ route('guru.create') }}" class="btn btn-primary mb-3">Tambah Guru</a>
+{{-- 
+  Halaman ini sekarang hanya bertugas sebagai 'shell' atau 'wrapper'.
+  Semua logika pencarian, tabel, dan paginasi
+  sekarang ditangani oleh komponen Livewire baru.
+--}}
 
-    <table class="table table-bordered table-striped ">
-        <thead class="table-dark">
-            <tr>
-                <th>Nama</th>
-                <th>Mata Pelajaran</th>
-                <th>Alamat</th>
-                <th>Telepon</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($gurus as $guru)
-            <tr>
-                <td>{{ $guru->nama }}</td>
-                <td>{{ $guru->mapel->nama_mapel ?? '-' }}</td>
-                <td>{{ $guru->alamat }}</td>
-                <td>{{ $guru->telepon }}</td>
-                <td>
-                    <a href="{{ route('guru.edit', $guru->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                    <form action="{{ route('guru.destroy', $guru->id) }}" method="POST" style="display:inline-block;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-danger btn-sm"
-                            onclick="return confirm('Yakin ingin menghapus guru ini?')">Hapus</button>
-                    </form>
-                </td>
-            </tr>
-            @endforeach
-        </tbody>
-    </table>
-</div>
+<livewire:search-guru />
+
 @endsection

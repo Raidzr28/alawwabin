@@ -1,43 +1,174 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\SiswaController;
-use App\Http\Controllers\GuruController;
-use App\Http\Controllers\KelasController;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\MapelController;
-use App\Http\Controllers\NilaiController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\EventController;
+use App\Http\Controllers\{
+    AuthController,
+    EventController,
+    GuruController,
+    GuruLogController,
+    HomeController,
+    JadwalController,
+    KelasController,
+    MapelController,
+    NilaiController,
+    NotificationController,
+    SiswaController,
+    EkskulController,
+    AgendaController,
+    TahunAjaranController,
+};
 
-// 🔹 Halaman utama redirect ke /home
-Route::get('/', function () {
-    return redirect()->route('home');
-});
+// 🔹 Redirect root ke dashboard home
+Route::redirect('/', '/home');
 
-// 🔹 Dashboard Home (hanya bisa diakses setelah login)
+// 🔹 Dashboard (hanya untuk user login)
 Route::get('/home', [HomeController::class, 'index'])
     ->name('home')
-    ->middleware('auth');
+    ->middleware('auth'); // Semua user yang login boleh lihat dashboard
 
-// 🔹 Login / Logout
-Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+// 🔹 Autentikasi (Rute publik, tidak perlu auth)
+Route::controller(AuthController::class)->group(function () {
+    Route::get('/login', 'showLoginForm')->name('login');
+    Route::post('/login', 'login')->name('login.post');
+    Route::post('/logout', 'logout')->name('logout')->middleware('auth'); // Logout harus user yg login
+});
 
 // 🔹 Semua route yang butuh login
 Route::middleware(['auth'])->group(function () {
 
-    // CRUD Data Sekolah
-    Route::resource('siswa', SiswaController::class);
-    Route::resource('guru', GuruController::class);
-    Route::resource('kelas', KelasController::class);
-    Route::resource('mapels', MapelController::class);
-    Route::resource('nilais', NilaiController::class);
+    // Ubah password boleh dilakukan semua user
+    Route::get('/ubah-password', [AuthController::class, 'showPasswordForm'])->name('password.edit');
+    Route::post('/ubah-password', [AuthController::class, 'updatePassword'])->name('password.update');
 
-    // 🔹 Event untuk kalender
-    Route::get('/events', [EventController::class, 'index'])->name('events.index');            // load data kalender
-    Route::get('/events/create', [EventController::class, 'create'])->name('events.create');  // ✅ form tambah event
-    Route::post('/events', [EventController::class, 'store'])->name('events.store');          // simpan event
-    Route::delete('/events/{id}', [EventController::class, 'destroy'])->name('events.destroy'); // hapus event
+    // Notifications (all authenticated users)
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
+
+    // -----------------------------------------------------------------
+    // 🔹 MANAJEMEN SISWA (Admin & Wali Kelas)
+    // -----------------------------------------------------------------
+    Route::middleware(['permission:manage siswa'])->group(function () {
+        Route::get('/siswa/export', [SiswaController::class, 'export'])->name('siswa.export');
+        Route::get('/siswa/import', [SiswaController::class, 'showImportForm'])->name('siswa.import');
+        Route::get('/siswa/arsip', [SiswaController::class, 'archive'])->name('siswa.archive');
+        Route::resource('siswa', SiswaController::class);
+    });
+
+    // -----------------------------------------------------------------
+    // 🔹 MANAJEMEN GURU (Hanya Admin)
+    // -----------------------------------------------------------------
+    Route::get('/guru/export', [GuruController::class, 'export'])->name('guru.export')->middleware('permission:manage guru');
+    Route::resource('guru', GuruController::class)
+         ->middleware('permission:manage guru');
+
+    // -----------------------------------------------------------------
+    // 🔹 MANAJEMEN KELAS (Hanya Admin)
+    // -----------------------------------------------------------------
+    Route::middleware(['permission:manage kelas'])->group(function () {
+        Route::resource('kelas', KelasController::class)->parameter('kelas', 'kelas');
+        Route::post('/kelas/{kelas}/reorder-absen', [KelasController::class, 'reorderAbsen'])->name('kelas.reorderAbsen');
+        Route::get('/manajemen-kelas/kenaikan-kelas', [KelasController::class, 'showPromotionTool'])->name('kelas.promotionTool');
+        Route::get('/manajemen-kelas/promosi/{kelas}', [KelasController::class, 'showClassPromotionForm'])->name('kelas.showPromotionForm');
+        Route::post('/manajemen-kelas/promosi/proses', [KelasController::class, 'processClassPromotion'])->name('kelas.processPromotion');
+    });
+
+    // -----------------------------------------------------------------
+    // 🔹 MANAJEMEN AKADEMIK
+    // -----------------------------------------------------------------
+    
+    // Mapel (Admin)
+    Route::resource('mapels', MapelController::class)
+         ->middleware('permission:manage mapel');
+    Route::get('/mapel/{mapel}/guru', [MapelController::class, 'showGurus'])
+         ->name('mapels.gurus')
+         ->middleware('permission:manage mapel');
+
+    // Nilai (Admin, Wali, Guru)
+    Route::resource('nilais', NilaiController::class)
+         ->middleware('permission:manage nilai');
+
+    // Jadwal (Split: Admin bisa manage, Guru/Wali bisa view)
+    Route::get('/jadwal/export', [JadwalController::class, 'export'])->name('jadwal.export')->middleware('permission:view jadwal');
+    
+    // Route untuk view jadwal menggunakan Livewire
+    Route::view('/jadwal', 'jadwal.view')->name('jadwal.index')->middleware('permission:view jadwal');
+    
+    // Route khusus untuk create jadwal menggunakan Livewire
+    Route::view('/jadwal/create', 'jadwal.manage')->name('jadwal.create')->middleware('permission:manage jadwal');
+    
+    Route::resource('jadwal', JadwalController::class)
+         ->except(['index', 'show', 'create']) // Admin C-U-D (Create via Livewire)
+         ->middleware('permission:manage jadwal');
+
+    // Ekskul (Admin)
+    Route::middleware(['permission:manage ekskul'])->group(function () {
+        Route::resource('ekskul', EkskulController::class);
+        Route::post('/ekskul/{ekskul}/attach', [EkskulController::class, 'attachSiswa'])->name('ekskul.attachSiswa');
+        Route::post('/ekskul/{ekskul}/detach/{siswa}', [EkskulController::class, 'detachSiswa'])->name('ekskul.detachSiswa');
+    });
+
+    // Event Kalender (Hanya Admin)
+    Route::resource('events', EventController::class)
+         ->middleware('role:admin');
+
+    // -----------------------------------------------------------------
+    // 🔹 LOG & RIWAYAT
+    // -----------------------------------------------------------------
+    
+    // GuruLog (Admin, Wali, Guru)
+    Route::prefix('gurulog')->name('gurulog.')
+         ->controller(GuruLogController::class)
+         ->middleware('permission:view gurulog') // Semua user login bisa lihat
+         ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{id}/edit', 'edit')->name('edit');
+            Route::put('/{id}', 'update')->name('update');
+            Route::delete('/{id}', 'destroy')->name('destroy');
+    });
+
+    Route::prefix('agenda')->name('agenda.')->controller(AgendaController::class)->group(function () {
+        Route::get('/export', 'export')->name('export'); // Export Excel
+        Route::get('/', 'index')->name('index'); // Dashboard progres agenda
+        Route::get('/create', 'create')->name('create'); // Form isi agenda
+        Route::post('/', 'store')->name('store'); // Simpan agenda
+        Route::get('/{jadwal_id}/show', 'show')->name('show'); // Riwayat per jadwal
+        Route::get('/{agenda}/edit', 'edit')->name('edit'); // Edit 1 entri agenda
+        Route::put('/{agenda}', 'update')->name('update'); // Update 1 entri agenda
+        Route::delete('/{agenda}', 'destroy')->name('destroy'); // Hapus 1 entri agenda
+        
+        // Rute AJAX
+        Route::get('/get-siswa-by-jadwal/{id}', 'getSiswaByJadwal')->name('getSiswa');
+    });
+
+    // -----------------------------------------------------------------
+    // 🔹 ABSENSI & API
+    // -----------------------------------------------------------------
+
+    // API Sederhana (Harus dilindungi juga, sama seperti yg menggunakannya)
+    Route::get('/api/siswa-by-jadwal/{id}', function($id) {
+        $jadwal = App\Models\Jadwal::findOrFail($id);
+        $siswas = App\Models\Siswa::where('kelas_id', $jadwal->kelas_id)->get();
+        return response()->json($siswas);
+    })->middleware('permission:manage absensi');
+
+    // -----------------------------------------------------------------
+    // 🔹 TAHUN AJARAN (Admin only)
+    // -----------------------------------------------------------------
+    Route::middleware(['permission:manage siswa'])->group(function () {
+        Route::resource('tahun-ajaran', TahunAjaranController::class)->except(['show']);
+        Route::post('/tahun-ajaran/{tahunAjaran}/set-active', [TahunAjaranController::class, 'setActive'])->name('tahun-ajaran.set-active');
+    });
+
+    // -----------------------------------------------------------------
+    // 🔹 REKAP ABSENSI
+    // -----------------------------------------------------------------
+    Route::prefix('absensi/rekap')->name('absensi.rekap.')->controller(App\Http\Controllers\AbsensiRekapController::class)->group(function () {
+        Route::get('/', 'index')->name('index'); // Overview rekap absensi
+        Route::get('/kelas/{kelas}', 'perKelas')->name('kelas'); // Rekap per kelas
+        Route::get('/siswa/{siswa}', 'perSiswa')->name('siswa'); // Rekap per siswa
+        Route::get('/export/{type}/{kelas}', 'export')->name('export'); // Export PDF/Excel
+    });
 });

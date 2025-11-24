@@ -4,53 +4,77 @@ namespace App\Http\Controllers;
 
 use App\Models\Guru;
 use App\Models\Mapel;
+use App\Exports\GuruExport;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Http\Requests\StoreGuruRequest;
+use App\Http\Requests\UpdateGuruRequest;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class GuruController extends Controller
 {
     public function index()
     {
-        $gurus = Guru::with('mapel')->get();  // tampilkan nama mapel
-        return view('guru.index', compact('gurus'));
+        // Halaman ini sekarang hanya memuat 'shell'
+        // Komponen Livewire 'search-guru' akan menangani semua data.
+        return view('guru.index');
     }
 
     public function create()
     {
-        $mapels = Mapel::all();  // ambil semua mapel untuk dropdown
+        $mapels = Mapel::orderBy('nama_mapel', 'asc')->get();
         return view('guru.create', compact('mapels'));
     }
 
-    public function store(Request $request)
+    public function store(StoreGuruRequest $request)
     {
-        $request->validate([
-            'nip' => 'required|string|max:20',
-            'nama' => 'required|string|max:100',
-            'mapel_id' => 'required|exists:mapels,id',
-            'alamat' => 'required|string|max:255',
-            'telepon' => 'nullable|string|max:15',
-         ]);
+        $validatedData = $request->validated();
+        
+        // Ambil mapel_ids dan hapus dari validatedData agar tidak error saat create
+        $mapelIds = $validatedData['mapel_ids'] ?? [];
+        unset($validatedData['mapel_ids']);
 
+        $guru = Guru::create($validatedData);
+        
+        // Attach mapels
+        if (!empty($mapelIds)) {
+            $guru->mapels()->attach($mapelIds);
+        }
 
-        Guru::create($request->all());
         return redirect()->route('guru.index')->with('success', 'Data guru berhasil ditambahkan.');
+    }
+
+    /**
+     * Menampilkan halaman detail untuk satu guru.
+     */
+    public function show(Guru $guru)
+    {
+        // Eager load relasi 'mapels' (Mapel yg diampu) 
+        // dan 'kelasWali' (Kelas yg dia jadi walinya)
+        $guru->load('mapels', 'wali'); 
+        
+        return view('guru.show', compact('guru'));
     }
 
     public function edit(Guru $guru)
     {
-        $mapels = Mapel::all();
+        $mapels = Mapel::orderBy('nama_mapel', 'asc')->get();
         return view('guru.edit', compact('guru', 'mapels'));
     }
 
-    public function update(Request $request, Guru $guru)
+    public function update(UpdateGuruRequest $request, Guru $guru)
     {
-        $request->validate([
-            'nama' => 'required',
-            'mapel_id' => 'required',
-            'alamat' => 'required',
-            'telepon' => 'required'
-        ]);
+        $validatedData = $request->validated();
+        
+        // Ambil mapel_ids dan hapus dari validatedData
+        $mapelIds = $validatedData['mapel_ids'] ?? [];
+        unset($validatedData['mapel_ids']);
 
-        $guru->update($request->all());
+        $guru->update($validatedData);
+        
+        // Sync mapels
+        $guru->mapels()->sync($mapelIds);
+
         return redirect()->route('guru.index')->with('success', 'Data guru berhasil diperbarui.');
     }
 
@@ -58,5 +82,13 @@ class GuruController extends Controller
     {
         $guru->delete();
         return redirect()->route('guru.index')->with('success', 'Data guru berhasil dihapus.');
+    }
+
+    /**
+     * Export data guru ke Excel.
+     */
+    public function export()
+    {
+        return Excel::download(new GuruExport, 'data_guru_' . date('Y-m-d_H-i-s') . '.xlsx');
     }
 }

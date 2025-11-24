@@ -9,14 +9,27 @@ class Kelas extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['nama_kelas','wali_kelas'];
+    protected $fillable = [
+        'nama_kelas',
+        'wali_kelas', 
+        'tingkat',
+    ];
 
+    // Satu kelas punya banyak siswa
     public function siswa()
     {
         return $this->hasMany(Siswa::class);
     }
-    public function waliGuru()
+
+    // Relasi ke wali kelas (guru)
+    public function wali()
     {
-        return $this->belongsTo(Guru::class, 'wali_kelas');
-    }   
+        return $this->belongsTo(Guru::class, 'wali_kelas', 'id');
+    }
+
+    // Kelas punya banyak jadwal
+    public function jadwals()
+    {
+        return $this->hasMany(Jadwal::class);
+    }
 }

@@ -1,38 +1,22 @@
 @extends('layouts.app')
 
-@section('content')
-<h2>Daftar Siswa</h2>
-<a href="{{ route('siswa.create') }}" class="btn btn-primary mb-3">+ Tambah Siswa</a>
+@section('title', 'Daftar Siswa | SIAP Al-Awwabin')
+@section('header-title', 'Daftar Siswa Aktif')
 
-<table class="table table-bordered table-striped">
-    <thead class="table-dark">
-        <tr>
-            <th>No</th>
-            <th>Nama</th>
-            <th>NIS</th>
-            <th>Kelas</th>
-            <th>Tanggal Lahir</th>
-            <th>Aksi</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach($siswa as $s)
-        <tr>
-            <td>{{ $loop->iteration }}</td>
-            <td>{{ $s->nama }}</td>
-            <td>{{ $s->nis }}</td>
-            <td>{{ $s->kelas->nama_kelas ?? '-' }}</td>
-            <td>{{ $s->tanggal_lahir }}</td>
-            <td>
-                <a href="{{ route('siswa.edit', $s->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                <form action="{{ route('siswa.destroy', $s->id) }}" method="POST" class="d-inline">
-                    @csrf
-                    @method('DELETE')
-                    <button class="btn btn-danger btn-sm" onclick="return confirm('Yakin hapus?')">Hapus</button>
-                </form>
-            </td>
-        </tr>
-        @endforeach
-    </tbody>
-</table>
+@section('content')
+
+{{-- 
+  Halaman ini sekarang hanya bertugas sebagai 'shell' atau 'wrapper'.
+  Semua logika pencarian, tabel, dan paginasi
+  sekarang ditangani oleh komponen Livewire.
+--}}
+
+{{-- 
+  Kita tidak perlu lagi me-render <h2>, <form>, <table>, atau {{ $siswa->links() }}
+  karena semuanya sudah ada di dalam file 'livewire.search-siswa.blade.php'.
+--}}
+
+{{-- Cukup panggil komponen Livewire di sini --}}
+<livewire:search-siswa />
+
 @endsection

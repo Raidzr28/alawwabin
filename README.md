@@ -1,61 +1,112 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <a href="#">
+    <img src="public/img/alawwabin-logo.png" alt="Logo Al-Awwabin" width="120">
+  </a>
 </p>
 
-## About Laravel
+<h1 align="center">SITU Al-Awwabin</h1>
+<p align="center">
+  <strong>Sistem Informasi Tata Usaha (SITU) untuk MTs Al-Awwabin</strong>
+</p>
+<p align="center">
+  Sebuah aplikasi web internal modern untuk mengelola semua data akademik dan administratif sekolah secara terpusat dengan pengalaman pengguna yang premium.
+</p>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 🏫 Tentang Proyek
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**SITU Al-Awwabin** adalah *Sistem Informasi Sekolah (SIS)* yang dibangun untuk mendigitalkan dan memodernisasi manajemen data di **MTs Al-Awwabin**. 
 
-## Learning Laravel
+Aplikasi ini telah mengalami perombakan UI/UX besar-besaran dengan tema **"Harmoni Klasik"**, mengutamakan tampilan yang bersih, profesional, dan responsif (mobile-first). Dibangun menggunakan **Laravel 12**, dengan frontend modern berbasis **Tailwind CSS v4**, **Livewire 3.6**, dan **Alpine.js**.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## 🚀 Fitur Utama
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 🎨 UI/UX Premium
+- **Tema "Harmoni Klasik"** — Kombinasi warna Hijau (#2C5F2D), Emas (#C8963E), dan Krem (#F0E6D2) yang elegan.
+- **Mobile-First Design** — Tampilan responsif yang optimal di perangkat seluler (card view) dan desktop (tabel data).
+- **Interaktif** — Notifikasi real-time, modal dialog, dan transisi yang halus.
 
-## Laravel Sponsors
+### 📚 Modul Akademik
+- **Dashboard & Statistik** — Ringkasan data real-time dan kalender kegiatan interaktif.
+- **Manajemen Siswa** — Data lengkap siswa, arsip lulusan, dan fitur kenaikan kelas.
+- **Manajemen Guru** — Profil guru, jadwal mengajar, dan agenda harian.
+- **Manajemen Kelas** — Pengelolaan kelas, wali kelas, dan promosi siswa.
+- **Manajemen Mapel & Ekskul** — Pengaturan mata pelajaran dan kegiatan ekstrakurikuler beserta anggotanya.
+- **Jadwal Pelajaran** — Pengaturan jadwal yang fleksibel dengan tampilan per hari dan per kelas.
+- **Agenda Mengajar** — Jurnal harian guru untuk mencatat materi dan absensi siswa.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 🛡️ Keamanan & Akses
+- **Role-Based Access Control (RBAC)** — Hak akses terpisah untuk Admin dan Guru.
+- **Keamanan Akun** — Fitur ubah password dengan indikator kekuatan password.
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## 🧰 Tumpukan Teknologi (Tech Stack)
 
-## Contributing
+| Komponen | Teknologi |
+|-----------|------------|
+| **Framework** | Laravel 12.0 |
+| **Backend** | PHP 8.2+ |
+| **Frontend** | Tailwind CSS v4, Alpine.js, Livewire 3.6 |
+| **Database** | MySQL |
+| **Build Tool** | Vite |
+| **Icons** | Heroicons |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## ⚙️ Panduan Instalasi (Getting Started)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Untuk menjalankan proyek ini di lingkungan lokal Anda, ikuti langkah-langkah berikut:
 
-## Security Vulnerabilities
+### 1️⃣ Clone repositori
+```bash
+git clone https://github.com/username/repository.git
+cd repository
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 2️⃣ Instal dependensi PHP & Node.js
+```bash
+composer install
+npm install
+```
 
-## License
+### 3️⃣ Buat file .env
+```bash
+cp .env.example .env
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 4️⃣ Hasilkan kunci aplikasi
+```bash
+php artisan key:generate
+```
+
+### 5️⃣ Konfigurasi database
+Sesuaikan kredensial database di file `.env`:
+```bash
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=alawwabin_db
+DB_USERNAME=root
+DB_PASSWORD=password
+```
+
+### 6️⃣ Migrasi & Seeding Database
+```bash
+php artisan migrate --seed
+```
+
+### 7️⃣ Jalankan Aplikasi
+Jalankan server development Laravel dan Vite secara bersamaan:
+```bash
+npm run dev
+```
+Dan di terminal terpisah:
+```bash
+php artisan serve
+```
+
+Akses aplikasi di `http://localhost:8000`.
